@@ -44,7 +44,7 @@ export default function AdminPanelPage() {
   <div className="page page--center">
       <div className="content content--narrow">
       <div className="topbar">
-          <div className="brand">HomeServer</div>
+          <div className="brand">HakServer</div>
           <div className="row">
           <Link to="/dashboard" className="btn btn--ghost">
               ← Dashboard
