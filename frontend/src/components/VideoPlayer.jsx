@@ -58,6 +58,28 @@ async function detectVideoCapabilities() {
   return { h264, hevc, hdr };
 }
 
+/**
+ * @brief Tell whether a quality level is HEVC.
+ * @param level One entry of hls.levels.
+ * @return true when the level's CODECS attribute names hvc1.
+ */
+function isHevcLevel(level) {
+  return level.codecs.toLowerCase().includes("hvc1");
+}
+
+/**
+ * @brief The quality menu's text for one level, e.g. "1080p HEVC".
+ * @details Two versions can have the same height (1080p in HEVC and in
+ *          H.264), so the label names the codec too. HDR adds " HDR".
+ * @param level One entry of hls.levels.
+ * @return The label text.
+ */
+function levelLabel(level) {
+  const codec = isHevcLevel(level) ? "HEVC" : "H.264";
+  const hdr = level.videoRange === "PQ" ? " HDR" : "";
+  return `${level.height}p ${codec}${hdr}`;
+}
+
 const VjsMenuItem = videojs.getComponent("MenuItem");
 const VjsMenuButton = videojs.getComponent("MenuButton");
 
@@ -140,7 +162,7 @@ const VideoPlayer = ({ video }) => {
 
         const supported = [];
         allLevels.forEach((level, i) => {
-          const isHevc = level.codecs?.toLowerCase().includes("hvc1");
+          const isHevc = isHevcLevel(level);
           const isHdr = level.videoRange === "PQ";
 
           if (isHevc && isHdr) {
@@ -159,7 +181,7 @@ const VideoPlayer = ({ video }) => {
         const qualityItems = [
           { label: "Auto", value: -1, selected: true },
           ...supported.map((i) => ({
-            label: `${allLevels[i].height}p ${allLevels[i].videoRange === "PQ" ? "HDR" : "SDR"}`,
+            label: levelLabel(allLevels[i]),
             value: i,
             selected: false,
           })),
@@ -208,6 +230,12 @@ const VideoPlayer = ({ video }) => {
       });
 
       player.on("qualitychange", (_, data) => {
+        // The switch throws the buffered video away. A seek to where we
+        // are, once that is done, makes the browser draw again from the
+        // new segment's keyframe instead of freezing until the next one.
+        hls.once(Hls.Events.BUFFER_FLUSHED, () => {
+          videoEl.currentTime = videoEl.currentTime;
+        });
         hls.currentLevel = data.value;
         const qs = controlBar.children().find(
           (c) => c.hasClass && c.hasClass("vjs-quality-selector")
