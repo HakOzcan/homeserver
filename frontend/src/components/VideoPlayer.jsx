@@ -69,8 +69,7 @@ function isHevcLevel(level) {
 
 /**
  * @brief The quality menu's text for one level, e.g. "1080p HEVC".
- * @details Two versions can have the same height (1080p in HEVC and
-in
+ * @details Two versions can have the same height (1080p in HEVC and in
  *          H.264), so the label names the codec too. HDR adds " HDR".
  * @param level One entry of hls.levels.
  * @return The label text.

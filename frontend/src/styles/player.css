@@ -38,11 +38,9 @@
   overflow-y: auto;
 }
 
-/* The quality labels name the codec ("1080p H.264"), so keep their
-case
+/* The quality labels name the codec ("1080p H.264"), so keep their case
    (video.js lowercases menu items) and make room for the longest one,
-   "2160p HEVC HDR". The menu's right edge lines up with the HD
-button,
+   "2160p HEVC HDR". The menu's right edge lines up with the HD button,
    so it never runs past the player's edge. */
 .vjs-quality-selector .vjs-menu {
   width: 15em;
