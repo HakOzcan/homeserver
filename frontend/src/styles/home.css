@@ -100,14 +100,38 @@
 }
 
 .home-top__tour {
+  margin: 0;
+}
+
+.home-top__video {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 16px;
+}
+
+.home-top__tour-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--muted);
+}
+
+.home-top__tour-bar a {
+  color: var(--primary);
+}
+
+.home-top__tour-toggle.btn {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 14px;
 }
 
 @media (max-width: 860px) {

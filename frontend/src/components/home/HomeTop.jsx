@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { REPO_URL } from "./links.jsx";
+import HomeTour from "./HomeTour.jsx";
 
 export default function HomeTop() {
     return (
@@ -34,9 +35,7 @@ export default function HomeTop() {
                     </p>
                 </div>
 
-                <div className="home-top__tour" id="tour">
-                    The tour video will be here.
-                </div>
+                <HomeTour />
             </div>
         </header>
     );
