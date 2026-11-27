@@ -77,3 +77,11 @@
     background: rgb(10, 14, 20);
   }
 }
+
+/* Login + register: the photo behind the card, darkened so the
+   card's text stays easy to read. */
+.page--auth {
+  background:
+    linear-gradient(rgba(11, 15, 20, 0.55), rgba(11, 15, 20, 0.75)),
+    url("/auth-bg.webp") center / cover no-repeat;
+}

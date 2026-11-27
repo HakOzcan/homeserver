@@ -31,7 +31,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="page page--center">
+    <div className="page page--center page--auth">
       <div className="card">
         <h2 className="card__title">Login</h2>
 
