@@ -59,10 +59,14 @@ class FrameCapture:
         ## -nostats: FFmpeg's progress lines end in "\r", never "\n", so
         ## _log_stderr's readline() would hit its 64 KB limit a few minutes 
         ## in, die, and leave stderr undrained.
+        ## -draw_mouse 0: x11grab paints Xvfb's pointer into every frame
+        ## by default, an "X" that keyboard games leave mid-screen. The
+        ## browser already shows its own cursor over the stream.
         cmd = [
             "ffmpeg",
             "-nostats",
             "-f", "x11grab",                                ## Input format: X11 screen capture
+            "-draw_mouse", "0",                             ## No pointer drawn
             "-framerate", str(self.fps),                    ## Capture frame rate
             "-video_size", f"{self.width}x{self.height}",   ## Resolution to grab
             "-i", f":{self.display_number}",                ## Which display to capture (e.g. ":99")
