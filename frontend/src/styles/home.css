@@ -410,3 +410,22 @@
 .home-section__body .home-bottom__address {
   margin-top: 12px;
 }
+
+/* The TMDB credit: its logo, kept small, next to the notice. */
+.home-section__body .home-bottom__credits {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.home-bottom__credits a {
+  flex: none;
+}
+
+.home-bottom__credits img {
+  display: block;
+  height: 14px;
+  width: auto;
+}
