@@ -17,9 +17,10 @@ export default function HomeBottom() {
 
         <div className="home-section__body">
           <p className="home-section__lead">
-            I'm looking for a backend or platform role in Toronto.
-            If you'd like to talk about one, or about this
-            project, write to&nbsp;me.
+            I'm looking for a backend or platform role in Toronto
+            or remote, and I'm open to relocating. If you'd like
+            to talk about one, or about this project, write
+            to&nbsp;me.
           </p>
 
           <div className="home-bottom__buttons">
@@ -43,6 +44,14 @@ export default function HomeBottom() {
             Hakan Ozcan &middot; Toronto, ON
             <br />
             This page is served by the same Mac Mini it describes.
+          </p>
+
+          <p className="home-section__small home-bottom__credits">
+            <a href="https://www.themoviedb.org">
+              <img src="/tmdb.svg" alt="TMDB" />
+            </a>
+            This website uses TMDB and the TMDB APIs but is not
+            endorsed, certified, or otherwise approved by TMDB.
           </p>
         </div>
       </section>
