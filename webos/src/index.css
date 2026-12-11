@@ -82,3 +82,20 @@ body {
   margin: 0;
   color: var(--danger);
 }
+
+/* The login screen: the website's photo behind the card, darkened
+   so the text stays easy to read. */
+.screen--photo {
+  background:
+    linear-gradient(rgba(11, 15, 20, 0.55), rgba(11, 15, 20, 0.75)),
+    url("/auth-bg.webp") center / cover no-repeat;
+}
+
+/* A dark panel under the form, so the photo's bright parts never
+   sit behind the text. */
+.screen--photo .card {
+  padding: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  background: rgba(11, 15, 20, 0.8);
+}

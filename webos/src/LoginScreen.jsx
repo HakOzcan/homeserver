@@ -49,7 +49,7 @@ export default function LoginScreen({ notice = "", onLogin }) {
     }
 
     return (
-      <main className="screen">
+      <main className="screen screen--photo">
         <form className="card" onSubmit={handleSubmit} noValidate>
           <h1>HakServer</h1>
           <label>
