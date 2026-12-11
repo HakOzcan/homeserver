@@ -1,12 +1,12 @@
 /**
  * @file App.jsx
- * @brief The app's root: the login screen, or the home screen once
+ * @brief The app's root: the login screen, or the browse screen once
  *        the saved token checks out.
  */
 import { useEffect, useState } from "react";
 import { ApiError } from "./api.js";
 import * as auth from "./auth.js";
-import HomeScreen from "./HomeScreen.jsx";
+import BrowseScreen from "./BrowseScreen.jsx";
 import LoginScreen from "./LoginScreen.jsx";
 import { handleArrows } from "./keys.js";
 
@@ -146,5 +146,5 @@ export default function App() {
       </main>
     );
   }
-  return <HomeScreen user={user} onLogout={handleLogout} />;
+  return <BrowseScreen token={token} user={user} onLogout={handleLogout} />;
 }
