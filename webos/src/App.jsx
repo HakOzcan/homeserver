@@ -8,6 +8,7 @@ import { ApiError } from "./api.js";
 import * as auth from "./auth.js";
 import HomeScreen from "./HomeScreen.jsx";
 import LoginScreen from "./LoginScreen.jsx";
+import { handleArrows } from "./keys.js";
 
 /**
  * @brief True when the server says the token is no good any more.
@@ -23,6 +24,12 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [problem, setProblem] = useState("");
   const [attempt, setAttempt] = useState(0);
+
+  // The remote's arrows, on every screen.
+  useEffect(() => {
+    window.addEventListener("keydown", handleArrows);
+    return () => window.removeEventListener("keydown", handleArrows);
+  }, []);
 
   // Asks the server who the token belongs to.
   useEffect(() => {
