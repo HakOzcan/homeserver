@@ -1,0 +1,45 @@
+/**
+ * @file api.js
+ * @brief Talks to the HakServer API, through the Vite's proxy on the PC, or directly on the TV.
+ */
+
+/** @brief "/api" while developing, the full address in a build. */
+const API = import.meta.env.DEV
+    ? "/api"
+    : "https://api.hakserver.cc/api";
+
+/** @brief A failed answer, carrying its status and the reason. */
+export class ApiError extends Error {
+    constructor(status, message) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
+/**
+ * @brief Sends one request and returns the answer's JSON.
+ * @param path The route, e.g. "/auth/me".
+ * @param options method (default GET), body (sent as JSON), token.
+ * @throws ApiError for a non-2xx answer; TypeError when the server
+ *         can't be reached at all.
+ */
+export async function apiRequest(path, options = {}) {
+  const { method = "GET", body, token } = options;
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(API + path, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    // FastAPI puts the reason in "detail" (a list for a 422).
+    const reason = typeof data.detail === "string" ? data.detail : "";
+    throw new ApiError(res.status, reason || `HTTP ${res.status}`);
+  }
+  return data;
+}
