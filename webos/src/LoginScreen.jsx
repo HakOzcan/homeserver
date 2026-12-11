@@ -8,8 +8,8 @@ import { login } from "./auth.js";
 
 /**
  * @brief Turns a failed login into one line for the screen.
- * @param err What login().threw.
- * @return The next to show.
+ * @param err What login() threw.
+ * @return The text to show.
  */
 function reasonFor(err) {
     if (err instanceof ApiError) {
