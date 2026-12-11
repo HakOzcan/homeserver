@@ -2,6 +2,11 @@
 :root {
   --bg: #0b0f14;
   --text: #eaedf2;
+  --primary: #5b8cff;
+  --danger: #d94b4b;
+  --field: #151b23;
+  --line: #2a3340;
+  color-scheme: dark;
 }
 
 html,
@@ -17,9 +22,63 @@ body {
   font: 28px/1.4 system-ui, sans-serif;
 }
 
-.hello {
+/* A full screen with one card in the middle. */
+.screen {
   display: grid;
-  place-content: center;
+  place-items: center;
   height: 100%;
+}
+
+.card {
+  display: grid;
+  gap: 24px;
+  width: 720px;
+}
+
+.card h1 {
+  margin: 0 0 16px;
+  font-size: 56px;
   text-align: center;
+}
+
+.card label {
+  display: grid;
+  gap: 8px;
+}
+
+.card input,
+.card button {
+  box-sizing: border-box;
+  height: 72px;
+  padding: 0 24px;
+  border-radius: 12px;
+  font: inherit;
+}
+
+.card input {
+  border: 2px solid var(--line);
+  background: var(--field);
+  color: var(--text);
+}
+
+.card button {
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* The remote has no mouse, so focus must always show: plain
+   :focus, not :focus-visible. */
+.card input:focus,
+.card button:focus {
+  outline: 4px solid var(--primary);
+  outline-offset: 4px;
+}
+
+/* Keeps its height when empty, so nothing jumps. */
+.error {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--danger);
 }
