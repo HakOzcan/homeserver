@@ -10,6 +10,12 @@ import HomeScreen from "./HomeScreen.jsx";
 import LoginScreen from "./LoginScreen.jsx";
 import { handleArrows } from "./keys.js";
 
+/** @brief How often the token swap is checked. */
+const CHECK_EVERY_MS = 60 * 1000;
+
+/** @brief Swap the token once this little of it is left. */
+const SWAP_WITHIN_MS = 15 * 60 * 1000;
+
 /**
  * @brief True when the server says the token is no good any more.
  * @details Only these answers clear the token. A network error must
@@ -44,7 +50,11 @@ export default function App() {
         if (stale) return;
         if (isDeadToken(err)) {
           auth.clearToken();
-          setNotice(err.message);
+          setNotice(
+            auth.expiresAt(token) < Date.now()
+              ? "Your login ran out. Please log in again."
+              : err.message,
+          );
           setToken(null);
         } else if (err instanceof ApiError) {
           setProblem(err.message);
@@ -57,6 +67,41 @@ export default function App() {
     };
   }, [token, attempt]);
 
+  // Swaps the token in its last 15 minutes, while the app is on
+  // screen. The server swaps only a still-valid token, so the check
+  // also runs the moment the app comes back into view.
+  useEffect(() => {
+    if (!token) return;
+    let stale = false;
+    let busy = false;
+  
+    async function check() {
+      const left = auth.expiresAt(token) - Date.now();
+      if (document.hidden || busy || left > SWAP_WITHIN_MS) return;
+      busy = true;
+      try {
+        const fresh = await auth.refresh(token);
+        if (stale) return;
+        auth.saveToken(fresh);
+        setToken(fresh);
+      } catch (err) {
+        busy = false;
+        // A dead token: the who-am-I check above finds out why and
+        // logs out. Any other failure: try again next minute.
+        if (!stale && isDeadToken(err)) setAttempt((n) => n + 1);
+      }
+    }
+  
+    check();
+    const timer = setInterval(check, CHECK_EVERY_MS);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      stale = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [token]);
+  
   function handleLogin(newToken) {
     auth.saveToken(newToken);
     setNotice("");

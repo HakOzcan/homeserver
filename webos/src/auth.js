@@ -32,3 +32,29 @@ export function fetchMe(token) {
 export function logout(token) {
   return apiRequest("/auth/logout", { method: "POST", token });
 }
+
+/** @brief Swaps a still-valid token for a fresh one. */
+export async function refresh(token) {
+  const data = await apiRequest("/auth/refresh", {
+    method: "POST",
+    token,
+  });
+  return data.access_token;
+}
+
+/**
+ * @brief When the token runs out, read from its own "exp" field.
+ * @details A token is three base64url parts split by dots; the
+ *          middle one is JSON. base64url uses - and _ where atob()
+ *          expects + and /.
+ * @return Milliseconds since 1970, or 0 if the token can't be read.
+ */
+export function expiresAt(token) {
+  try {
+    const part = token.split(".")[1];
+    const json = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(json).exp * 1000;
+  } catch {
+    return 0;
+  }
+}
