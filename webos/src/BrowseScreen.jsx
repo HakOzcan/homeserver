@@ -75,6 +75,11 @@ export default function BrowseScreen({ token, user, onLogout }) {
                 <Poster item={item} token={token} />
                 <span>{item.title}</span>
                 <span className="tile__year">{item.release_year}</span>
+                {typeof item.progress_percent === "number" && (
+                  <span className="tile__progress">
+                    <span style={{ width: `${item.progress_percent}%` }} />
+                  </span>
+                )}
               </button>
             ))}
           </div>
