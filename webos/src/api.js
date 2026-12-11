@@ -43,3 +43,17 @@ export async function apiRequest(path, options = {}) {
   }
   return data;
 }
+
+/**
+ * @brief Loads an image with the token, for an <img> to show.
+ * @details An <img src> can't send the token, so fetch brings the
+ *          image in and the browser hands out a local blob: address.
+ * @return The blob: address.
+ */
+export async function apiImage(path, token) {
+  const res = await fetch(API + path, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
+  return URL.createObjectURL(await res.blob());
+}

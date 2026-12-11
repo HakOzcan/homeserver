@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { ApiError, apiRequest } from "./api.js";
+import Poster from "./Poster.jsx";
 
 /**
  * @brief Turns the library answer into one list of rows.
@@ -71,6 +72,7 @@ export default function BrowseScreen({ token, user, onLogout }) {
                 className="tile"
                 autoFocus={r === 0 && i === 0}
               >
+                <Poster item={item} token={token} />
                 <span>{item.title}</span>
                 <span className="tile__year">{item.release_year}</span>
               </button>
