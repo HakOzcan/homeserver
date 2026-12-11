@@ -1,0 +1,12 @@
+{
+  "id": "cc.hakserver.tv",
+  "version": "0.1.0",
+  "vendor": "HakServer",
+  "type": "web",
+  "main": "index.html",
+  "title": "HakServer",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}

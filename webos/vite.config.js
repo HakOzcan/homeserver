@@ -1,0 +1,10 @@
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  // The TV opens the app from a folder, not from a site root,
+  // so every file link in the build must be relative.
+  base: './',
+  plugins: [react()],
+})

@@ -1,0 +1,25 @@
+/* Base styles: the website's palette, sized for a 1920x1080 TV. */
+:root {
+  --bg: #0b0f14;
+  --text: #eaedf2;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 28px/1.4 system-ui, sans-serif;
+}
+
+.hello {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  text-align: center;
+}
