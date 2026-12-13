@@ -49,11 +49,9 @@ export default function DetailScreen({ item, token, onBack }) {
           <h1>{item.title}</h1>
           <p className="detail__facts">{facts(item)}</p>
           {genres && <p className="detail__facts">{genres}</p>}
-          {item.content_type === "movie" && (
-           <button type="button" className="detail__play" autoFocus>
-             Play
-           </button>
-          )}
+          <button type="button" className="detail__play" autoFocus>
+            Play
+          </button>
           {item.overview && (
             <p className="detail__overview">{item.overview}</p>
           )}
