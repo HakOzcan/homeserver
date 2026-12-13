@@ -8,8 +8,9 @@ import {useState} from "react";
  * @brief The season buttons, and the episodes of the season on show.
  * @param seasons The episodes by season number; null while loading.
  * @param error Why they could not be loaded, or "".
+ * @param onPlay Called with the episode when OK is pressed on it.
  */
-export default function Episodes({ seasons, error }) {
+  export default function Episodes({ seasons, error, onPlay }) {
   const [chosen, setChosen] = useState(null);
 
   if (error) {
@@ -42,7 +43,11 @@ export default function Episodes({ seasons, error }) {
       <ol className="episodes__list">
         {seasons[shown].map((ep) => (
           <li key={ep.episode_number}>
-            <button type="button" className="episode">
+            <button
+              type="button"
+              className="episode"
+              onClick={() => onPlay(ep)}
+            >
               <span className="episode__number">{ep.episode_number}</span>
               <span className="episode__title">
                 {ep.title || `Episode ${ep.episode_number}`}

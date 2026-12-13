@@ -57,3 +57,9 @@ export async function apiImage(path, token) {
   if (!res.ok) throw new ApiError(res.status, `HTTP ${res.status}`);
   return URL.createObjectURL(await res.blob());
 }
+
+/**
+ * @brief The full address of an API path, for code that makes its
+ *        own requests (the video player).
+ */
+export const apiUrl = (path) => API + path;
