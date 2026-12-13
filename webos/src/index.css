@@ -336,8 +336,11 @@ body {
   opacity: 0.8;
 }
 
-/* A show's seasons and episodes, under its banner. */
+/* A show's seasons and episodes, under its banner. Positioned, so it
+   paints above the banner's backdrop and fade: the focus ring of the
+   season buttons reaches 8px up into the banner. */
 .episodes {
+  position: relative;
   margin: 0;
   padding: 0 96px 96px;
 }
