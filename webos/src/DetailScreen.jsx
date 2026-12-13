@@ -4,6 +4,7 @@
  */
 
 import { useEffect } from "react";
+import Episodes from "./Episodes.jsx";
 import { facts, genreNames } from "./facts.js";
 import { isBackKey } from "./keys.js";
 import Poster from "./Poster.jsx";
@@ -49,9 +50,9 @@ export default function DetailScreen({ item, token, onBack }) {
           <p className="detail__facts">{facts(item)}</p>
           {genres && <p className="detail__facts">{genres}</p>}
           {item.content_type === "movie" && (
-            <button type="button" autoFocus>
-              Play
-            </button>
+           <button type="button" className="detail__play" autoFocus>
+             Play
+           </button>
           )}
           {item.overview && (
             <p className="detail__overview">{item.overview}</p>
@@ -59,6 +60,9 @@ export default function DetailScreen({ item, token, onBack }) {
           {cast && <p className="detail__cast">Starring {cast}</p>}
         </div>
       </section>
+      {item.content_type === "tv" && (
+        <Episodes item={item} token={token} />
+      )}
     </main>
   );
 }

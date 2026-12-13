@@ -83,7 +83,14 @@ function moveFocus(dir) {
       bestGap = gap;
     }
   }
-  if (best) focusOn(best);
+  if (!best) return;
+  // Arriving in a focus group (the season buttons) lands on its
+  // pressed button, not on whichever one is nearest.
+  const group = best.closest("[data-focus-group]");
+  if (group && !group.contains(from)) {
+    best = group.querySelector("[aria-pressed='true']") ?? best;
+  }
+  focusOn(best);
 }
 
 /**

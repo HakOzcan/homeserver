@@ -309,7 +309,7 @@ body {
   opacity: 0.8;
 }
 
-.detail button {
+.detail__play {
   display: block;
   height: 64px;
   margin-top: 32px;
