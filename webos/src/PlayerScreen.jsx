@@ -11,6 +11,9 @@ import { isBackKey } from "./keys.js";
 /** @brief How far Left and Right jump, in seconds. */
 const SKIP_SECONDS = 10;
 
+/** @brief How long the strip stays after a key press, in ms. */
+const STRIP_MS = 4000;
+
 /**
  * @brief Where a title's video lives, under /media/hls.
  * @param item A library item.
@@ -26,6 +29,19 @@ function videoPath(item, episode) {
 }
 
 /**
+ * @brief Seconds as a clock: "1:02:03", or "2:03" under an hour.
+ * @param seconds A time in seconds; NaN while the length is unknown.
+ */
+function clock(seconds) {
+  const all = Number.isFinite(seconds) ? Math.floor(seconds) : 0;
+  const h = Math.floor(all / 3600);
+  const m = Math.floor((all % 3600) / 60);
+  const s = String(all % 60).padStart(2, "0");
+  if (h === 0) return `${m}:${s}`;
+  return `${h}:${String(m).padStart(2, "0")}:${s}`;
+}
+
+/**
  * @brief The player.
  * @param item A library item.
  * @param episode For a show, the episode to play; null for a movie.
@@ -34,6 +50,11 @@ function videoPath(item, episode) {
 export default function PlayerScreen({ item, episode, onBack }) {
   const videoRef = useRef(null);
   const [error, setError] = useState("");
+  const [now, setNow] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [presses, setPresses] = useState(0);
+  const [strip, setStrip] = useState(true);
 
   // hls.js loads the video piece by piece. Each request reads the
   // token again, so a token swap during a long film changes nothing.
@@ -67,14 +88,27 @@ export default function PlayerScreen({ item, episode, onBack }) {
         video.currentTime -= SKIP_SECONDS;
       } else if (e.key === "ArrowRight") {
         video.currentTime += SKIP_SECONDS;
-      } else {
+      } else if (e.key !== "ArrowUp" && e.key !== "ArrowDown") {
         return;
       }
       e.preventDefault();
+      setStrip(true);
+      setPresses((n) => n + 1);
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [onBack]);
+
+  // The strip hides a moment after the start or the last key press:
+  // each press starts the timer again. While paused, the strip stays.
+  useEffect(() => {
+    const timer = setTimeout(() => setStrip(false), STRIP_MS);
+    return () => clearTimeout(timer);
+  }, [presses]);  
+  const heading = episode
+    ? `${item.title}: S${episode.season_number} E${episode.episode_number}`
+    : item.title;
+  const percent = total > 0 ? (now / total) * 100 : 0;
 
   return (
     <main className="player">
@@ -82,9 +116,25 @@ export default function PlayerScreen({ item, episode, onBack }) {
         ref={videoRef}
         className="player__video"
         autoPlay
+        onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
+        onDurationChange={(e) => setTotal(e.currentTarget.duration)}
+        onPlay={() => setPaused(false)}
+        onPause={() => setPaused(true)}
         onEnded={onBack}
       />
       {error && <p className="player__error" role="alert">{error}</p>}
+      <div className="player__strip" hidden={!strip && !paused}>
+        <h1>{heading}</h1>
+        <div className="player__bar">
+          <span style={{ width: `${percent}%` }} />
+        </div>
+        <p className="player__time">
+          <span>
+            {clock(now)} / {clock(total)}
+          </span>
+          {paused && <span>Paused</span>}
+        </p>
+      </div>
     </main>
   );
 }

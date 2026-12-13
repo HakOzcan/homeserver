@@ -440,3 +440,40 @@ body {
   text-align: center;
   color: var(--danger);
 }
+
+/* The strip at the foot: title, progress and time, over a dark fade
+   so the text stays readable on a bright picture. */
+.player__strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 120px 96px 64px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+
+.player__strip h1 {
+  margin: 0 0 24px;
+  font-size: 40px;
+}
+
+.player__bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.player__bar span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+/* The time on the left, "Paused" on the right. */
+.player__time {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0 0;
+  opacity: 0.85;
+}
