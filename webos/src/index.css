@@ -477,3 +477,51 @@ body {
   margin: 16px 0 0;
   opacity: 0.85;
 }
+
+/* The options panel (Down opens it, Back closes it): one row of
+   buttons each for audio, subtitles and quality. */
+.player__panel {
+  position: absolute;
+  right: 96px;
+  bottom: 240px;
+  left: 96px;
+  display: grid;
+  gap: 24px;
+  padding: 32px;
+  border-radius: 24px;
+  background: rgba(11, 15, 20, 0.92);
+}
+
+.player__row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: center;
+}
+
+.player__row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.player__panel button {
+  height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--line);
+  color: var(--text);
+  font: inherit;
+}
+
+/* The choice in use. */
+.player__panel button[aria-pressed="true"] {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.player__panel button:focus {
+  outline: 4px solid var(--primary);
+  outline-offset: 4px;
+}

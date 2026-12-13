@@ -6,7 +6,7 @@ import Hls from "hls.js";
 import { useEffect, useRef, useState } from "react";
 import { apiRequest, apiUrl } from "./api.js";
 import { loadToken } from "./auth.js";
-import { isBackKey } from "./keys.js";
+import { focusOn, isBackKey } from "./keys.js";
 
 /** @brief How far Left and Right jump, in seconds. */
 const SKIP_SECONDS = 10;
@@ -16,6 +16,14 @@ const STRIP_MS = 4000;
 
 /** @brief How often the spot is saved while playing, in ms. */
 const SAVE_EVERY_MS = 10 * 1000;
+
+/** @brief Whether this device can play Dolby (E-AC-3) audio. */
+const DOLBY_OK = MediaSource.isTypeSupported(
+  'audio/mp4; codecs="ec-3"',
+);
+
+/** @brief Where the last audio track picked is kept. */
+const AUDIO_KEY = "audio";
 
 /**
  * @brief Where a title's video lives, under /media/hls.
@@ -83,6 +91,47 @@ function saveProgress(item, video) {
 }
 
 /**
+ * @brief Whether an audio track is the Dolby one.
+ * @details The playlists don't name Dolby's codec, so its folder
+ *          name tells: ".../und_dolby/...".
+ */
+const isDolby = (track) => track.url.includes("dolby");
+
+/**
+ * @brief A track's name without the encoder's "UND (...)".
+ * @return e.g. "Dolby" for "UND (Dolby)".
+ */
+const trackName = (track) =>
+  track.name.replace(/^UND \((.*)\)$/, "$1");
+
+/**
+ * @brief One row of the options panel: its name and choices.
+ * @param label The row's name.
+ * @param options [{ value, label }].
+ * @param value The chosen value.
+ * @param onPick Called with the value of the button pressed.
+ */
+function OptionRow({ label, options, value, onPick }) {
+  return (
+    <div className="player__row">
+      <span>{label}</span>
+      <div data-focus-group>
+        {options.map((o) => (
+          <button
+            type="button"
+            key={o.value}
+            aria-pressed={o.value === value}
+            onClick={() => onPick(o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * @brief The player.
  * @param item A library item.
  * @param episode For a show, the episode to play; null for a movie.
@@ -90,12 +139,17 @@ function saveProgress(item, video) {
  */
 export default function PlayerScreen({ item, episode, onBack }) {
   const videoRef = useRef(null);
+  const hlsRef = useRef(null);
+  const panelRef = useRef(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState(0);
   const [total, setTotal] = useState(0);
   const [paused, setPaused] = useState(false);
   const [presses, setPresses] = useState(0);
   const [strip, setStrip] = useState(true);
+  const [panel, setPanel] = useState(false);
+  const [audios, setAudios] = useState([]);
+  const [audio, setAudio] = useState(-1);
 
   // First where to start, then hls.js loads the video piece by piece.
   // Each request reads the token again, so a token swap during a long
@@ -112,8 +166,26 @@ export default function PlayerScreen({ item, episode, onBack }) {
           xhr.setRequestHeader("Authorization", `Bearer ${loadToken()}`);
         },
       });
+      hlsRef.current = hls;
+      hls.on(Hls.Events.AUDIO_TRACKS_UPDATED, () => {
+        const usable = hls.audioTracks.filter(
+          (t) => DOLBY_OK || !isDolby(t),
+        );
+        // The track picked last time, if this video has one.
+        const saved = localStorage.getItem(AUDIO_KEY);
+        const again = usable.find((t) => trackName(t) === saved);
+        if (again) hls.audioTrack = again.id;
+        setAudios(usable);
+      });
+      hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, (_, data) => {
+        setAudio(data.id);
+      });
       hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) setError(`Can't play this video (${data.details}).`);
+        if (!data.fatal) return;
+        // A remembered track that fails must not break the
+        // next film too.
+        localStorage.removeItem(AUDIO_KEY);
+        setError(`Can't play this video (${data.details}).`);
       });
       hls.loadSource(apiUrl(`/media/hls/${path}/master.m3u8`));
       hls.attachMedia(videoRef.current);
@@ -138,6 +210,14 @@ export default function PlayerScreen({ item, episode, onBack }) {
   useEffect(() => {
     function handleKey(e) {
       const video = videoRef.current;
+      if (panel) {
+        // The panel's buttons have the keys; Back closes it.
+        if (isBackKey(e)) {
+          e.preventDefault();
+          setPanel(false);
+        }
+        return;
+      }
       if (isBackKey(e)) {
         saveProgress(item, video);
         onBack();
@@ -150,7 +230,9 @@ export default function PlayerScreen({ item, episode, onBack }) {
         video.currentTime -= SKIP_SECONDS;
       } else if (e.key === "ArrowRight") {
         video.currentTime += SKIP_SECONDS;
-      } else if (e.key !== "ArrowUp" && e.key !== "ArrowDown") {
+      } else if (e.key === "ArrowDown") {
+        setPanel(true);
+      } else if (e.key === "ArrowUp") {
         return;
       }
       e.preventDefault();
@@ -159,7 +241,25 @@ export default function PlayerScreen({ item, episode, onBack }) {
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [item, onBack]);
+  }, [item, onBack, panel]);
+  
+  // The panel opens with focus on the audio track in use.
+  useEffect(() => {
+    if (!panel) return;
+    const pressed = panelRef.current.querySelector(
+      "[aria-pressed='true']",
+    );
+    if (pressed) focusOn(pressed);
+  }, [panel]);
+  
+  /** @brief Switches the audio track; remembers the pick. */
+  function pickAudio(id) {
+    const hls = hlsRef.current;
+    hls.audioTrack = id;
+    const track = hls.audioTracks.find((t) => t.id === id);
+    localStorage.setItem(AUDIO_KEY, trackName(track));
+    setAudio(id);
+  }
 
   // The strip hides a moment after the start or the last key press:
   // each press starts the timer again. While paused, the strip stays.
@@ -171,6 +271,11 @@ export default function PlayerScreen({ item, episode, onBack }) {
     ? `${item.title}: S${episode.season_number} E${episode.episode_number}`
     : item.title;
   const percent = total > 0 ? (now / total) * 100 : 0;
+
+  const audioOptions = audios.map((t) => ({
+    value: t.id,
+    label: trackName(t),
+  }));
 
   return (
     <main className="player">
@@ -200,6 +305,16 @@ export default function PlayerScreen({ item, episode, onBack }) {
           {paused && <span>Paused</span>}
         </p>
       </div>
+      {panel && (
+          <div className="player__panel" ref={panelRef}>
+            <OptionRow
+              label="Audio"
+              options={audioOptions}
+              value={audio}
+              onPick={pickAudio}
+            />
+          </div>
+        )}
     </main>
   );
 }
