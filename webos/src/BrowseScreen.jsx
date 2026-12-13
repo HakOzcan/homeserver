@@ -40,7 +40,10 @@ export default function BrowseScreen({ token, user, onLogout }) {
   const [detail, setDetail] = useState(null);
   const returnTo = useRef(null);
 
+  // Loads the library, and again on each return from a detail page,
+  // so Continue Watching shows what was just watched.
   useEffect(() => {
+    if (detail) return;
     let stale = false;
     apiRequest("/media/library", { token })
       .then((lib) => {
@@ -56,7 +59,7 @@ export default function BrowseScreen({ token, user, onLogout }) {
     return () => {
       stale = true;
     };
-  }, [token]);
+  }, [token, detail]);
 
   // Back from a detail page: focus returns to the tile it came from.
 useEffect(() => {
