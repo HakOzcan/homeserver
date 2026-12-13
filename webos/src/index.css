@@ -222,7 +222,8 @@ body {
   overflow: hidden;
 }
 
-.hero__backdrop {
+.hero__backdrop,
+.detail__backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -230,7 +231,8 @@ body {
   object-fit: cover;
 }
 
-.hero::after {
+.hero::after,
+.detail__top::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -272,4 +274,64 @@ body {
   background: var(--primary);
   color: #fff;
   font-weight: 700;
+}
+
+/* The detail page: the banner's look across the whole screen. */
+.detail {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+/* At least one screen tall, with the text in the middle. */
+.detail__top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+}
+
+.detail__text {
+  position: relative;
+  z-index: 1;
+  width: 960px;
+  padding: 96px;
+}
+
+.detail h1 {
+  margin: 0 0 16px;
+  font-size: 72px;
+  line-height: 1.1;
+}
+
+.detail__facts {
+  margin: 0 0 4px;
+  opacity: 0.8;
+}
+
+.detail button {
+  display: block;
+  height: 64px;
+  margin-top: 32px;
+  padding: 0 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+
+.detail button:focus {
+  outline: 4px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.detail__overview {
+  margin: 32px 0 0;
+}
+
+.detail__cast {
+  margin: 24px 0 0;
+  opacity: 0.8;
 }

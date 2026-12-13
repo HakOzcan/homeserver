@@ -120,6 +120,7 @@ function openDetail(item) {
       {detail && (
         <DetailScreen
           item={detail}
+          token={token}
           onBack={() => setDetail(null)}
         />
       )}
