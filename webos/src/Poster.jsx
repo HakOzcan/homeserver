@@ -1,6 +1,6 @@
 /**
  * @file Poster.jsx
- * @brief A title's poster, loaded with the login token.
+ * @brief A title's poster or backdrop, loaded with the login token.
  */
 import { useEffect, useState } from "react";
 import { apiImage } from "./api.js";
@@ -14,9 +14,9 @@ import { apiImage } from "./api.js";
  */
 const cache = new Map();
 
-/** @brief Where a title's poster lives on the server. */
-const posterPath = (item) =>
-  `/media/image/${item.content_type}/${item.tmdb_id}/poster.jpg`;
+/** @brief Where a title's image lives; kind = poster or backdrop. */
+const imagePath = (item, kind) =>
+  `/media/image/${item.content_type}/${item.tmdb_id}/${kind}.jpg`;
 
 /**
  * @brief Gets a poster from the cache, or starts loading it.
@@ -33,12 +33,19 @@ function loadPoster(path, token) {
 }
 
 /**
- * @brief The poster image; nothing until it has loaded.
+ * @brief The image; nothing until it has loaded.
  * @param item A library item.
  * @param token The login token.
+ * @param kind "poster" (the default) or "backdrop".
+ * @param className The <img>'s class.
  */
-export default function Poster({ item, token }) {
-  const path = posterPath(item);
+export default function Poster({
+  item,
+  token,
+  kind = "poster",
+  className = "tile__poster",
+}) {
+  const path = imagePath(item, kind);
   const [src, setSrc] = useState(null);
 
   useEffect(() => {
@@ -54,5 +61,5 @@ export default function Poster({ item, token }) {
   }, [path, token]);
 
   if (!src) return null;
-  return <img className="tile__poster" src={src} alt="" />;
+  return <img className={className} src={src} alt="" />;
 }

@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from "react";
 import { ApiError, apiRequest } from "./api.js";
+import Hero from "./Hero.jsx";
 import Poster from "./Poster.jsx";
 
 /**
@@ -30,6 +31,7 @@ function toRows(lib) {
  * @param onLogout Called when Log out is pressed.
  */
 export default function BrowseScreen({ token, user, onLogout }) {
+  const [hero, setHero] = useState(null);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
 
@@ -37,7 +39,9 @@ export default function BrowseScreen({ token, user, onLogout }) {
     let stale = false;
     apiRequest("/media/library", { token })
       .then((lib) => {
-        if (!stale) setRows(toRows(lib));
+        if (stale) return;
+        setHero(lib.hero);
+        setRows(toRows(lib));
       })
       .catch((err) => {
         if (stale) return;
@@ -58,6 +62,7 @@ export default function BrowseScreen({ token, user, onLogout }) {
           Log out
         </button>
       </header>
+      {hero && <Hero item={hero} token={token} />}
       {error && <p className="error" role="alert">{error}</p>}
       {!rows && !error && <p>Loading...</p>}
       {rows?.length === 0 && <p>The library is empty.</p>}
@@ -70,7 +75,7 @@ export default function BrowseScreen({ token, user, onLogout }) {
                 type="button"
                 key={item.id}
                 className="tile"
-                autoFocus={r === 0 && i === 0}
+                autoFocus={!hero && r === 0 && i === 0}
               >
                 <Poster item={item} token={token} />
                 <span>{item.title}</span>
