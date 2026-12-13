@@ -105,6 +105,18 @@ const trackName = (track) =>
   track.name.replace(/^UND \((.*)\)$/, "$1");
 
 /**
+ * @brief A quality's label, e.g. "2160p HEVC HDR".
+ * @details Named by width: a wide film is less tall than its
+ *          class (1920x1040 is still "1080p").
+ */
+function levelLabel(level) {
+  const size = Math.round((level.width * 9) / 16);
+  const codec = level.codecs.includes("hvc1") ? "HEVC" : "H.264";
+  const hdr = level.videoRange === "PQ" ? " HDR" : "";
+  return `${size}p ${codec}${hdr}`;
+}
+
+/**
  * @brief One row of the options panel: its name and choices.
  * @param label The row's name.
  * @param options [{ value, label }].
@@ -150,6 +162,10 @@ export default function PlayerScreen({ item, episode, onBack }) {
   const [panel, setPanel] = useState(false);
   const [audios, setAudios] = useState([]);
   const [audio, setAudio] = useState(-1);
+  const [subtitles, setSubtitles] = useState([]);
+  const [subtitle, setSubtitle] = useState(-1);
+  const [levels, setLevels] = useState([]);
+  const [level, setLevel] = useState(-1);
 
   // First where to start, then hls.js loads the video piece by piece.
   // Each request reads the token again, so a token swap during a long
@@ -179,6 +195,12 @@ export default function PlayerScreen({ item, episode, onBack }) {
       });
       hls.on(Hls.Events.AUDIO_TRACK_SWITCHED, (_, data) => {
         setAudio(data.id);
+      });
+      hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => {
+        setSubtitles(hls.subtitleTracks);
+      });
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        setLevels(hls.levels);
       });
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (!data.fatal) return;
@@ -232,7 +254,7 @@ export default function PlayerScreen({ item, episode, onBack }) {
         video.currentTime += SKIP_SECONDS;
       } else if (e.key === "ArrowDown") {
         setPanel(true);
-      } else if (e.key === "ArrowUp") {
+      } else if (e.key !== "ArrowUp") {
         return;
       }
       e.preventDefault();
@@ -261,6 +283,29 @@ export default function PlayerScreen({ item, episode, onBack }) {
     setAudio(id);
   }
 
+  /** @brief Shows a subtitle track, or none (-1). */
+  function pickSubtitle(id) {
+    const hls = hlsRef.current;
+    hls.subtitleTrack = id;
+    hls.subtitleDisplay = id !== -1;
+    setSubtitle(id);
+  }
+  
+  /** @brief Switches the quality; -1 = Auto (hls.js picks). */
+  function pickLevel(index) {
+    const hls = hlsRef.current;
+    const video = videoRef.current;
+    // The switch throws the buffered video away. Seeking to the
+    // same spot then draws the new quality at once instead of
+    // freezing (the website's fix).
+    hls.once(Hls.Events.BUFFER_FLUSHED, () => {
+      const here = video.currentTime;
+      video.currentTime = here;
+    });
+    hls.currentLevel = index;
+    setLevel(index);
+  }
+
   // The strip hides a moment after the start or the last key press:
   // each press starts the timer again. While paused, the strip stays.
   useEffect(() => {
@@ -276,6 +321,17 @@ export default function PlayerScreen({ item, episode, onBack }) {
     value: t.id,
     label: trackName(t),
   }));
+
+  const subtitleOptions = [
+    { value: -1, label: "Off" },
+    ...subtitles.map((t) => ({ value: t.id, label: t.name })),
+  ];
+  const levelOptions = [
+    { value: -1, label: "Auto" },
+    ...levels
+      .map((l, i) => ({ value: i, label: levelLabel(l) }))
+      .reverse(),
+  ];
 
   return (
     <main className="player">
@@ -312,6 +368,19 @@ export default function PlayerScreen({ item, episode, onBack }) {
               options={audioOptions}
               value={audio}
               onPick={pickAudio}
+            />{subtitles.length > 0 && (
+              <OptionRow
+                label="Subtitles"
+                options={subtitleOptions}
+                value={subtitle}
+                onPick={pickSubtitle}
+              />
+            )}
+            <OptionRow
+              label="Quality"
+              options={levelOptions}
+              value={level}
+              onPick={pickLevel}
             />
           </div>
         )}
