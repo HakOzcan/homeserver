@@ -8,6 +8,9 @@ import { apiUrl } from "./api.js";
 import { loadToken } from "./auth.js";
 import { isBackKey } from "./keys.js";
 
+/** @brief How far Left and Right jump, in seconds. */
+const SKIP_SECONDS = 10;
+
 /**
  * @brief Where a title's video lives, under /media/hls.
  * @param item A library item.
@@ -49,12 +52,25 @@ export default function PlayerScreen({ item, episode, onBack }) {
     return () => hls.destroy();
   }, [item, episode]);
 
-  // The remote's Back key leaves the player.
+    // The remote: OK pauses and plays, Left and Right skip, Back leaves.
   useEffect(() => {
     function handleKey(e) {
-      if (!isBackKey(e)) return;
+      const video = videoRef.current;
+      if (isBackKey(e)) {
+        onBack();
+      } else if (e.key === "Enter") {
+        // A held button repeats its key; only the first press counts.
+        if (e.repeat) return;
+        if (video.paused) video.play();
+        else video.pause();
+      } else if (e.key === "ArrowLeft") {
+        video.currentTime -= SKIP_SECONDS;
+      } else if (e.key === "ArrowRight") {
+        video.currentTime += SKIP_SECONDS;
+      } else {
+        return;
+      }
       e.preventDefault();
-      onBack();
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -62,7 +78,12 @@ export default function PlayerScreen({ item, episode, onBack }) {
 
   return (
     <main className="player">
-      <video ref={videoRef} className="player__video" autoPlay />
+      <video
+        ref={videoRef}
+        className="player__video"
+        autoPlay
+        onEnded={onBack}
+      />
       {error && <p className="player__error" role="alert">{error}</p>}
     </main>
   );
