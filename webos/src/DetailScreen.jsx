@@ -3,7 +3,8 @@
  * @brief One title's own page, opened from the browse screen.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { ApiError, apiRequest } from "./api.js";
 import Episodes from "./Episodes.jsx";
 import { facts, genreNames } from "./facts.js";
 import { isBackKey } from "./keys.js";
@@ -19,6 +20,9 @@ const CAST_SHOWN = 5;
  * @param onBack Called when Back (Escape on the PC) is pressed.
  */
 export default function DetailScreen({ item, token, onBack }) {
+    const [seasons, setSeasons] = useState(null);
+    const [seasonsError, setSeasonsError] = useState("");
+
   // The remote's Back key leaves the page.
   useEffect(() => {
     function handleKey(e) {
@@ -29,6 +33,25 @@ export default function DetailScreen({ item, token, onBack }) {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [onBack]);
+
+  // A show's seasons and episodes, loaded by the page so that both the
+  // episode list and Play can use them.
+  useEffect(() => {
+    if (item.content_type !== "tv") return;
+    let stale = false;
+    apiRequest(`/media/content/${item.id}/episodes`, { token })
+      .then((data) => {
+        if (!stale) setSeasons(data.seasons);
+      })
+      .catch((err) => {
+        if (stale) return;
+        if (err instanceof ApiError) setSeasonsError(err.message);
+        else setSeasonsError("Can't reach the server.");
+      });
+    return () => {
+      stale = true;
+    };
+  }, [item, token]);
 
   const genres = genreNames(item);
   const cast = (item.cast || [])
@@ -59,7 +82,7 @@ export default function DetailScreen({ item, token, onBack }) {
         </div>
       </section>
       {item.content_type === "tv" && (
-        <Episodes item={item} token={token} />
+        <Episodes seasons={seasons} error={seasonsError} />
       )}
     </main>
   );

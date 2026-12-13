@@ -2,34 +2,15 @@
  * @file Episodes.jsx
  * @brief A show's seasons and episodes, under its detail page's banner.
  */
-import { useEffect, useState } from "react";
-import { ApiError, apiRequest } from "./api.js";
+import {useState} from "react";
 
 /**
  * @brief The season buttons, and the episodes of the season on show.
- * @param item The show: a library item.
- * @param token The login token.
+ * @param seasons The episodes by season number; null while loading.
+ * @param error Why they could not be loaded, or "".
  */
-export default function Episodes({ item, token }) {
-  const [seasons, setSeasons] = useState(null);
+export default function Episodes({ seasons, error }) {
   const [chosen, setChosen] = useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let stale = false;
-    apiRequest(`/media/content/${item.id}/episodes`, { token })
-      .then((data) => {
-        if (!stale) setSeasons(data.seasons);
-      })
-      .catch((err) => {
-        if (stale) return;
-        if (err instanceof ApiError) setError(err.message);
-        else setError("Can't reach the server.");
-      });
-    return () => {
-      stale = true;
-    };
-  }, [item.id, token]);
 
   if (error) {
     return <p className="episodes error" role="alert">{error}</p>;
