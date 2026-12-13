@@ -1,7 +1,7 @@
 /**
  * @file keys.js
- * @brief The remote's arrow keys: focus moves to the nearest field or
- *        button in the arrow's direction.
+ * @brief The remote's keys: the arrows move focus to the nearest field
+ *        or button in their direction; Back leaves a page.
  */
 
 /** @brief What the remote can land on. */
@@ -42,13 +42,25 @@ function measure(a, b, dir) {
 }
 
 /**
+ * @brief Focuses an element and scrolls it to the middle of the screen.
+ * @param el The element.
+ */
+export function focusOn(el) {
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "center", inline: "nearest" });
+}
+
+/**
  * @brief Moves focus to the nearest element in one direction.
  * @details Nearest = the smallest gap; among equal gaps (a whole row),
  *          the one most in line with the focused element.
  * @param dir "left", "right", "up" or "down".
  */
 function moveFocus(dir) {
-  const items = [...document.querySelectorAll(FOCUSABLE)];
+  // Only what's on screen: a hidden screen's buttons don't count.
+  const items = [...document.querySelectorAll(FOCUSABLE)].filter(
+    (el) => el.checkVisibility(),
+  );
   const from = document.activeElement;
   // Nothing focused yet: any arrow starts at the top.
   if (!items.includes(from)) {
@@ -71,10 +83,7 @@ function moveFocus(dir) {
       bestGap = gap;
     }
   }
-  if (!best) return;
-  // Keep the focused row in the middle of the screen.
-  best.focus({ preventScroll: true });
-  best.scrollIntoView({ block: "center", inline: "nearest" });
+  if (best) focusOn(best);
 }
 
 /**
@@ -90,3 +99,12 @@ export function handleArrows(e) {
   e.preventDefault();
   moveFocus(dir);
 }
+
+/**
+ * @brief True for the remote's Back key, or Escape on the PC.
+ * @details The TV sends Back as "GoBack" (key code 461), because
+ *          appinfo.json's disableBackHistoryAPI hands it to the app.
+ * @param e The keyboard event.
+ */
+export const isBackKey = (e) =>
+  e.key === "GoBack" || e.key === "Escape";

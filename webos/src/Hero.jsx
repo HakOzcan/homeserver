@@ -24,8 +24,9 @@ function facts(item) {
  * @brief The banner.
  * @param item The library's hero title.
  * @param token The login token, for the backdrop.
+ * @param onOpen Called when More Infor is pressed.
  */
-export default function Hero({ item, token }) {
+export default function Hero({ item, token, onOpen }) {
   const genres = (item.genres || []).map((g) => g.name).join(DOT);
   return (
     <section className="hero">
@@ -40,7 +41,7 @@ export default function Hero({ item, token }) {
         <p className="hero__facts">{facts(item)}</p>
         {genres && <p className="hero__facts">{genres}</p>}
         <p className="hero__overview">{item.overview}</p>
-        <button type="button" autoFocus>
+        <button type="button" onClick={onOpen} autoFocus>
           More Info
         </button>
       </div>

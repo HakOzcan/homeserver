@@ -1,10 +1,13 @@
 /**
  * @file BrowseScreen.jsx
  * @brief The library: rows of titles, like the website's library page.
+ *        A title's detail page takes the screen while it is open.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, apiRequest } from "./api.js";
+import DetailScreen from "./DetailScreen.jsx";
 import Hero from "./Hero.jsx";
+import { focusOn } from "./keys.js";
 import Poster from "./Poster.jsx";
 
 /**
@@ -34,6 +37,8 @@ export default function BrowseScreen({ token, user, onLogout }) {
   const [hero, setHero] = useState(null);
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
+  const [detail, setDetail] = useState(null);
+  const returnTo = useRef(null);
 
   useEffect(() => {
     let stale = false;
@@ -53,43 +58,71 @@ export default function BrowseScreen({ token, user, onLogout }) {
     };
   }, [token]);
 
+  // Back from a detail page: focus returns to the tile it came from.
+useEffect(() => {
+  if (detail || !returnTo.current) return;
+  focusOn(returnTo.current);
+  returnTo.current = null;
+}, [detail]);
+
+/** @brief Opens a title's detail page and remembers the tile. */
+function openDetail(item) {
+  returnTo.current = document.activeElement;
+  setDetail(item);
+}
+
   return (
-    <main className="browse">
-      <header className="browse__top">
-        <h1>HakServer</h1>
-        <span>{user.username}</span>
-        <button type="button" onClick={onLogout}>
-          Log out
-        </button>
-      </header>
-      {hero && <Hero item={hero} token={token} />}
-      {error && <p className="error" role="alert">{error}</p>}
-      {!rows && !error && <p>Loading...</p>}
-      {rows?.length === 0 && <p>The library is empty.</p>}
-      {rows?.map((row, r) => (
-        <section key={row.title} className="row">
-          <h2>{row.title}</h2>
-          <div className="row__items">
-            {row.items.map((item, i) => (
-              <button
-                type="button"
-                key={item.id}
-                className="tile"
-                autoFocus={!hero && r === 0 && i === 0}
-              >
-                <Poster item={item} token={token} />
-                <span>{item.title}</span>
-                <span className="tile__year">{item.release_year}</span>
-                {typeof item.progress_percent === "number" && (
-                  <span className="tile__progress">
-                    <span style={{ width: `${item.progress_percent}%` }} />
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-    </main>
+    <>
+      <main className="browse" hidden={detail !== null}>
+        <header className="browse__top">
+          <h1>HakServer</h1>
+          <span>{user.username}</span>
+          <button type="button" onClick={onLogout}>
+            Log out
+          </button>
+        </header>
+        {hero && (
+          <Hero
+            item={hero}
+            token={token}
+            onOpen={() => openDetail(hero)}
+          />
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {!rows && !error && <p>Loading...</p>}
+        {rows?.length === 0 && <p>The library is empty.</p>}
+        {rows?.map((row, r) => (
+          <section key={row.title} className="row">
+            <h2>{row.title}</h2>
+            <div className="row__items">
+              {row.items.map((item, i) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  className="tile"
+                  autoFocus={!hero && r === 0 && i === 0}
+                  onClick={() => openDetail(item)}
+                >
+                  <Poster item={item} token={token} />
+                  <span>{item.title}</span>
+                  <span className="tile__year">{item.release_year}</span>
+                  {typeof item.progress_percent === "number" && (
+                    <span className="tile__progress">
+                      <span style={{ width: `${item.progress_percent}%` }} />
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+        ))}
+      </main>
+      {detail && (
+        <DetailScreen
+          item={detail}
+          onBack={() => setDetail(null)}
+        />
+      )}
+    </>
   );
 }
