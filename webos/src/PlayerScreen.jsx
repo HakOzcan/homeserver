@@ -45,9 +45,9 @@ function clock(seconds) {
 }
 
 /**
- * @brief Where playback starts: a movie's saved spot, else the st
- * @details Only movies resume. The server keeps one spot per titl
- *          for a show it could belong to another episode.
+ * @brief Where playback starts: a movie's saved spot, or the start.
+ * @details Only movies resume. The server keeps one spot per title,
+ *          so for a show it could belong to another episode.
  * @return Seconds; -1 means the start (the hls.js default).
  */
 async function startAt(item, episode) {
@@ -113,7 +113,7 @@ export default function PlayerScreen({ item, episode, onBack }) {
         },
       });
       hls.on(Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) setError(`Can't play this video (${data.details}).`)
+        if (data.fatal) setError(`Can't play this video (${data.details}).`);
       });
       hls.loadSource(apiUrl(`/media/hls/${path}/master.m3u8`));
       hls.attachMedia(videoRef.current);
@@ -139,6 +139,7 @@ export default function PlayerScreen({ item, episode, onBack }) {
     function handleKey(e) {
       const video = videoRef.current;
       if (isBackKey(e)) {
+        saveProgress(item, video);
         onBack();
       } else if (e.key === "Enter") {
         // A held button repeats its key; only the first press counts.
@@ -158,7 +159,7 @@ export default function PlayerScreen({ item, episode, onBack }) {
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [onBack]);
+  }, [item, onBack]);
 
   // The strip hides a moment after the start or the last key press:
   // each press starts the timer again. While paused, the strip stays.
