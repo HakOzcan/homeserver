@@ -98,19 +98,20 @@ function saveProgress(item, video) {
 const isDolby = (track) => track.url.includes("dolby");
 
 /**
- * @brief A track's name without the encoder's "UND (...)".
- * @return e.g. "Dolby" for "UND (Dolby)".
+ * @brief A track's kind: the part of its name in brackets.
+ * @return e.g. "Dolby" for "UND (Dolby)" or "English (Dolby)".
  */
 const trackName = (track) =>
-  track.name.replace(/^UND \((.*)\)$/, "$1");
+  track.name.match(/\(([^)]*)\)$/)?.[1] ?? track.name;
 
 /**
  * @brief A quality's label, e.g. "2160p HEVC HDR".
- * @details Named by width: a wide film is less tall than its
- *          class (1920x1040 is still "1080p").
+ * @details The larger of its height and its width's 16:9 height,
+ *          so 1920x1040 and 1620x1080 are both "1080p".
  */
 function levelLabel(level) {
-  const size = Math.round((level.width * 9) / 16);
+  const wide = Math.round((level.width * 9) / 16);
+  const size = Math.max(level.height, wide);
   const codec = level.codecs.includes("hvc1") ? "HEVC" : "H.264";
   const hdr = level.videoRange === "PQ" ? " HDR" : "";
   return `${size}p ${codec}${hdr}`;
