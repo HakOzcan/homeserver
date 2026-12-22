@@ -167,15 +167,20 @@ export default function PlayerScreen({ item, episode, onBack }) {
   const [subtitle, setSubtitle] = useState(-1);
   const [levels, setLevels] = useState([]);
   const [level, setLevel] = useState(-1);
+  const [restart, setRestart] = useState(null);
 
   // First where to start, then hls.js loads the video piece by piece.
   // Each request reads the token again, so a token swap during a long
-  // film changes nothing.
+  // film changes nothing. A restart (another audio trackor quality)
+  // begins where the video was, with th quality and subtitle picked.
   useEffect(() => {
     const path = videoPath(item, episode);
     let hls = null;
     let stale = false;
-    startAt(item, episode).then((start) => {
+    const where = restart
+      ? Promise.resolve(restart.at)
+      : startAt(item, episode);
+    where.then((start) => {
       if (stale) return;
       hls = new Hls({
         startPosition: start,
@@ -199,9 +204,16 @@ export default function PlayerScreen({ item, episode, onBack }) {
       });
       hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => {
         setSubtitles(hls.subtitleTracks);
+        if(restart && restart.subtitle >= 0) {
+          hls.subtitleTrack = restart.subtitle;
+          hls.subtitleDisplay = true;
+        }
       });
       hls.on(Hls.Events.MANIFEST_PARSED, () => {
         setLevels(hls.levels);
+        if(restart && restart.level >= 0) {
+          hls.loadLevel = restart.level;
+        }
       });
       hls.on(Hls.Events.ERROR, (_, data) => {
         if (!data.fatal) return;
@@ -216,8 +228,9 @@ export default function PlayerScreen({ item, episode, onBack }) {
     return () => {
       stale = true;
       hls?.destroy();
+      hlsRef.current = null;
     };
-  }, [item, episode]);
+  }, [item, episode, restart]);
   
   // While playing, the spot is saved every few seconds.
   useEffect(() => {
@@ -275,36 +288,41 @@ export default function PlayerScreen({ item, episode, onBack }) {
     if (pressed) focusOn(pressed);
   }, [panel]);
   
-  /** @brief Switches the audio track; remembers the pick. */
+  /**
+   * @brief Switches the audio track; remembers the pick.
+   * @details The TV can't switch into Dolby mid-film, but it
+   *          can start with it: the player restarts at the
+   *          same spot.
+   */
   function pickAudio(id) {
     const hls = hlsRef.current;
-    hls.audioTrack = id;
+    if (!hls || id === audio) return;
     const track = hls.audioTracks.find((t) => t.id === id);
     localStorage.setItem(AUDIO_KEY, trackName(track));
-    setAudio(id);
+    const at = videoRef.current.currentTime;
+    setRestart({ at, level, subtitle });
   }
 
   /** @brief Shows a subtitle track, or none (-1). */
   function pickSubtitle(id) {
     const hls = hlsRef.current;
+    if (!hls) return;
     hls.subtitleTrack = id;
     hls.subtitleDisplay = id !== -1;
     setSubtitle(id);
   }
   
-  /** @brief Switches the quality; -1 = Auto (hls.js picks). */
+  /**
+   * @brief Switches the quality; -1 = Auto (hls.js picks).
+   * @details The TV freezes when the quality changes mid-film,
+   *          but it starts fine at any quality: the player
+   *          restarts at the same spot, as for audio.
+   */
   function pickLevel(index) {
-    const hls = hlsRef.current;
-    const video = videoRef.current;
-    // The switch throws the buffered video away. Seeking to the
-    // same spot then draws the new quality at once instead of
-    // freezing (the website's fix).
-    hls.once(Hls.Events.BUFFER_FLUSHED, () => {
-      const here = video.currentTime;
-      video.currentTime = here;
-    });
-    hls.currentLevel = index;
+    if (!hlsRef.current || index === level) return;
     setLevel(index);
+    const at = videoRef.current.currentTime;
+    setRestart({ at, level: index, subtitle });
   }
 
   // The strip hides a moment after the start or the last key press:
