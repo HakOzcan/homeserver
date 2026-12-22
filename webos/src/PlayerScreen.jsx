@@ -171,8 +171,8 @@ export default function PlayerScreen({ item, episode, onBack }) {
 
   // First where to start, then hls.js loads the video piece by piece.
   // Each request reads the token again, so a token swap during a long
-  // film changes nothing. A restart (another audio trackor quality)
-  // begins where the video was, with th quality and subtitle picked.
+  // film changes nothing. A restart (another audio track or quality)
+  // begins where the video was, with the quality and subtitle picked.
   useEffect(() => {
     const path = videoPath(item, episode);
     let hls = null;
@@ -204,7 +204,7 @@ export default function PlayerScreen({ item, episode, onBack }) {
       });
       hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, () => {
         setSubtitles(hls.subtitleTracks);
-        if(restart && restart.subtitle >= 0) {
+        if (restart && restart.subtitle >= 0) {
           hls.subtitleTrack = restart.subtitle;
           hls.subtitleDisplay = true;
         }
